@@ -1,4 +1,12 @@
 Rails.application.routes.draw do
+  root "impact_preview_demo#show"
+  post "impact-preview/decision" => "impact_preview_demo#decide", as: :impact_preview_demo_decision
+
+  namespace :api do
+    resources :impact_previews, only: [:create, :show]
+    resources :impact_decisions, only: [:create]
+  end
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

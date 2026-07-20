@@ -1,0 +1,64 @@
+<main>
+  <p>Impact preview</p>
+  <h1>Review the effect of this change before it goes live.</h1>
+  <p>Codex wants to shorten the welcome flow delay from three days to one day.</p>
+
+  <% if notice %>
+    <p><strong><%= notice %></strong></p>
+  <% end %>
+  <% if alert %>
+    <p><strong><%= alert %></strong></p>
+  <% end %>
+
+  <section>
+    <h2>Proposed change</h2>
+    <p>Delay from <%= @preview.original_delay_hours / 24 %> days to <%= @preview.proposed_delay_hours / 24 %> day.</p>
+    <p>This adjustment would alter the timing for existing contacts already in the flow.</p>
+  </section>
+
+  <section>
+    <h2>Potential impact</h2>
+    <dl>
+      <dt>Contacts affected</dt>
+      <dd><%= @preview.contacts_affected %></dd>
+      <dt>Possible double-send</dt>
+      <dd><%= @preview.possible_double_sends %></dd>
+      <dt>Already passed step</dt>
+      <dd><%= @preview.contacts_past_step %></dd>
+      <dt>Contacts restarted</dt>
+      <dd><%= @preview.contacts_restarted %></dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Risk highlighted: <%= @preview.risk_level.humanize %> risk</h2>
+    <p><strong><%= @preview.possible_double_sends %> contacts could receive two emails within 24 hours.</strong></p>
+    <p>A shorter delay accelerates the next message for many contacts, but some are already close to the next step.</p>
+  </section>
+
+  <section>
+    <h2>Choose the next step</h2>
+
+    <%= button_to "Keep original delay", impact_preview_demo_decision_path,
+      params: { impact_preview_id: @preview.id, choice: "keep_original" } %>
+    <p>Leave the flow unchanged for all current contacts.</p>
+
+    <%= button_to "Apply to future contacts only (recommended)", impact_preview_demo_decision_path,
+      params: { impact_preview_id: @preview.id, choice: "future_contacts_only" } %>
+    <p>Keep current contacts on their scheduled path and use the new delay for future contacts.</p>
+
+    <%= button_to "Ask Codex for a safer revision", impact_preview_demo_decision_path,
+      params: { impact_preview_id: @preview.id, choice: "request_safer_revision" } %>
+    <p>Return the proposal to the agent for a lower-risk alternative.</p>
+
+    <%= form_with url: impact_preview_demo_decision_path, method: :post do |form| %>
+      <%= form.hidden_field :impact_preview_id, value: @preview.id %>
+      <%= form.hidden_field :choice, value: "apply_all" %>
+      <p>
+        <%= form.check_box :risk_acknowledged, required: true %>
+        <%= form.label :risk_acknowledged, "I understand the double-send risk" %>
+      </p>
+      <%= form.submit "Apply change anyway" %>
+    <% end %>
+  </section>
+</main>
