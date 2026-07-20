@@ -1,64 +1,127 @@
-<main>
-  <p>Impact preview</p>
-  <h1>Review the effect of this change before it goes live.</h1>
-  <p>Codex wants to shorten the welcome flow delay from three days to one day.</p>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Nitrosend Impact Preview</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  </head>
+  <body>
+    <main class="impact-page">
+      <header class="panel hero-panel">
+        <p class="eyebrow">Impact preview</p>
+        <h1>Review the effect of this change before it goes live.</h1>
+        <p class="hero-copy">Codex wants to shorten the welcome flow delay from three days to one day. This preview shows who is affected, where the risk is highest, and what action is safest.</p>
+      </header>
 
-  <% if notice %>
-    <p><strong><%= notice %></strong></p>
-  <% end %>
-  <% if alert %>
-    <p><strong><%= alert %></strong></p>
-  <% end %>
+      <% if notice %>
+        <p class="flash flash-success" role="status"><%= notice %></p>
+      <% end %>
+      <% if alert %>
+        <p class="flash flash-alert" role="alert"><%= alert %></p>
+      <% end %>
 
-  <section>
-    <h2>Proposed change</h2>
-    <p>Delay from <%= @preview.original_delay_hours / 24 %> days to <%= @preview.proposed_delay_hours / 24 %> day.</p>
-    <p>This adjustment would alter the timing for existing contacts already in the flow.</p>
-  </section>
+      <div class="summary-grid">
+        <section class="panel summary-panel">
+          <p class="eyebrow">Proposed change</p>
+          <h2>Delay from <%= @preview.original_delay_hours / 24 %> days to <%= @preview.proposed_delay_hours / 24 %> day</h2>
+          <p>This adjustment would alter the timing for existing contacts already in the flow.</p>
+        </section>
 
-  <section>
-    <h2>Potential impact</h2>
-    <dl>
-      <dt>Contacts affected</dt>
-      <dd><%= @preview.contacts_affected %></dd>
-      <dt>Possible double-send</dt>
-      <dd><%= @preview.possible_double_sends %></dd>
-      <dt>Already passed step</dt>
-      <dd><%= @preview.contacts_past_step %></dd>
-      <dt>Contacts restarted</dt>
-      <dd><%= @preview.contacts_restarted %></dd>
-    </dl>
-  </section>
+        <section class="panel impact-panel">
+          <p class="eyebrow">Potential impact</p>
+          <dl class="metric-list">
+            <div>
+              <dt>Contacts affected</dt>
+              <dd><%= @preview.contacts_affected %></dd>
+            </div>
+            <div>
+              <dt>Possible double-send</dt>
+              <dd class="danger-value"><%= @preview.possible_double_sends %></dd>
+            </div>
+            <div>
+              <dt>Already passed step</dt>
+              <dd><%= @preview.contacts_past_step %></dd>
+            </div>
+            <div>
+              <dt>Contacts restarted</dt>
+              <dd><%= @preview.contacts_restarted %></dd>
+            </div>
+          </dl>
+        </section>
+      </div>
 
-  <section>
-    <h2>Risk highlighted: <%= @preview.risk_level.humanize %> risk</h2>
-    <p><strong><%= @preview.possible_double_sends %> contacts could receive two emails within 24 hours.</strong></p>
-    <p>A shorter delay accelerates the next message for many contacts, but some are already close to the next step.</p>
-  </section>
+      <section class="panel risk-panel">
+        <div class="risk-heading">
+          <div>
+            <p class="eyebrow">Risk highlighted</p>
+            <h2><%= @preview.possible_double_sends %> contacts could receive two emails within 24 hours.</h2>
+          </div>
+          <span class="badge badge-risk"><%= @preview.risk_level.humanize %> risk</span>
+        </div>
+        <p>A shorter delay accelerates the next message for many contacts, but some are already close to the next step. The overlap creates a real chance of message fatigue and confusion.</p>
+      </section>
 
-  <section>
-    <h2>Choose the next step</h2>
+      <section class="panel decisions-panel">
+        <p class="eyebrow">Choose the next step</p>
+        <div class="decision-list">
+          <article class="decision-card">
+            <div class="decision-copy">
+              <h3>Keep original delay</h3>
+              <p>Leave the flow unchanged for all current contacts.</p>
+            </div>
+            <div class="decision-action">
+              <span class="badge">Safest</span>
+              <%= button_to "Choose", impact_preview_demo_decision_path,
+                params: { impact_preview_id: @preview.id, choice: "keep_original" },
+                class: "action-button" %>
+            </div>
+          </article>
 
-    <%= button_to "Keep original delay", impact_preview_demo_decision_path,
-      params: { impact_preview_id: @preview.id, choice: "keep_original" } %>
-    <p>Leave the flow unchanged for all current contacts.</p>
+          <article class="decision-card recommended-card">
+            <div class="decision-copy">
+              <h3>Apply to future contacts only</h3>
+              <p>Keep current contacts on the old path, and move new contacts to the new delay.</p>
+            </div>
+            <div class="decision-action">
+              <span class="badge">Recommended</span>
+              <%= button_to "Choose", impact_preview_demo_decision_path,
+                params: { impact_preview_id: @preview.id, choice: "future_contacts_only" },
+                class: "action-button action-button-primary" %>
+            </div>
+          </article>
 
-    <%= button_to "Apply to future contacts only (recommended)", impact_preview_demo_decision_path,
-      params: { impact_preview_id: @preview.id, choice: "future_contacts_only" } %>
-    <p>Keep current contacts on their scheduled path and use the new delay for future contacts.</p>
+          <article class="decision-card">
+            <div class="decision-copy">
+              <h3>Ask Codex for a safer revision</h3>
+              <p>Return the proposal to the agent and explore a lower-risk alternative.</p>
+            </div>
+            <div class="decision-action">
+              <span class="badge">Collaborative</span>
+              <%= button_to "Choose", impact_preview_demo_decision_path,
+                params: { impact_preview_id: @preview.id, choice: "request_safer_revision" },
+                class: "action-button" %>
+            </div>
+          </article>
 
-    <%= button_to "Ask Codex for a safer revision", impact_preview_demo_decision_path,
-      params: { impact_preview_id: @preview.id, choice: "request_safer_revision" } %>
-    <p>Return the proposal to the agent for a lower-risk alternative.</p>
-
-    <%= form_with url: impact_preview_demo_decision_path, method: :post do |form| %>
-      <%= form.hidden_field :impact_preview_id, value: @preview.id %>
-      <%= form.hidden_field :choice, value: "apply_all" %>
-      <p>
-        <%= form.check_box :risk_acknowledged, required: true %>
-        <%= form.label :risk_acknowledged, "I understand the double-send risk" %>
-      </p>
-      <%= form.submit "Apply change anyway" %>
-    <% end %>
-  </section>
-</main>
+          <article class="decision-card danger-card">
+            <div class="decision-copy">
+              <h3>Apply change anyway</h3>
+              <p>Reschedule current contacts despite the identified double-send risk.</p>
+            </div>
+            <%= form_with url: impact_preview_demo_decision_path, method: :post, class: "risk-form" do |form| %>
+              <%= form.hidden_field :impact_preview_id, value: @preview.id %>
+              <%= form.hidden_field :choice, value: "apply_all" %>
+              <label class="acknowledgement">
+                <%= form.check_box :risk_acknowledged, required: true %>
+                <span>I understand the risk</span>
+              </label>
+              <%= form.submit "Apply anyway", class: "action-button action-button-danger" %>
+            <% end %>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
