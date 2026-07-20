@@ -1,20 +1,33 @@
-# Nitrosend Impact Preview backend
+# Nitrosend Impact Preview
 
-Rails JSON backend for previewing the effect of a delay change on contacts in a live email flow.
+Rails prototype for an optional impact-review step shown before a potentially risky change is applied to a live email campaign.
+
+The demo models a welcome-flow delay changing from three days to one day. Seeded campaign data allows the application to calculate affected contacts, possible double-sends, contacts already past the step, and the relative risk of the proposal.
+
+This application is a self-contained demonstration. It does not connect to Nitrosend or alter a real campaign.
 
 ## Setup
 
 ```powershell
-bin\setup
-bin\rails db:seed
-bin\rails server
+bundle install
+bundle exec rails db:prepare
+bundle exec rails db:seed
+bundle exec rails server
 ```
 
-The seed data matches the prototype brief: 1,284 contacts, 968 affected, 184 possible double-sends, and 316 already past the step.
+Open `http://localhost:3000`.
+
+The seed data creates 1,284 contacts: 968 affected, 184 possible double-sends, 316 already past the changed step, and no restarted contacts.
+
+## Tests
+
+```powershell
+bundle exec rails test
+```
 
 ## API
 
-Create a preview:
+Create an impact preview:
 
 ```http
 POST /api/impact_previews
@@ -32,27 +45,4 @@ Content-Type: application/json
 {"impact_preview_id":1,"choice":"future_contacts_only","actor":"demo-user"}
 ```
 
-For a high-risk `apply_all` decision, include `"risk_acknowledged":true`.
-
-This README would normally document whatever steps are necessary to get the
-application up and running.
-
-Things you may want to cover:
-
-* Ruby version
-
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+A high-risk `apply_all` decision also requires `"risk_acknowledged":true`.

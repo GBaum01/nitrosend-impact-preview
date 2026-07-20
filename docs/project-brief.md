@@ -2,15 +2,17 @@
 
 ## Problem
 
-When an AI agent changes a live email flow, users need to understand what will happen before the change is applied. A simple approval prompt may not explain which contacts will be affected or reveal timing conflicts.
+Changing a live email campaign is different from editing a draft. Contacts may already be waiting at, approaching, or past the step being changed. A simple approval prompt confirms intent but does not explain who will be affected or reveal timing conflicts.
 
 ## Proposed feature
 
-Impact Preview expands Nitrosend’s existing approval process. It analyses a proposed change, explains its consequences and highlights potential problems. The user can apply the change, reject it or ask the agent to revise it.
+Impact Preview is an optional, contextual safeguard within Nitrosend's existing change flow. It would appear only when a user or AI agent proposes a mid-campaign change with meaningful consequences for contacts already moving through the flow.
+
+The preview analyses the proposal, explains its consequences, highlights potential problems, and offers appropriately cautious next steps. Routine edits and changes to draft campaigns would not require this additional screen.
 
 ## Prototype scenario
 
-Codex proposes changing a live welcome flow’s delay from three days to one day.
+Codex proposes changing a live welcome flow's delay from three days to one day.
 
 The flow already contains 1,284 contacts. Impact Preview finds that:
 
@@ -19,4 +21,8 @@ The flow already contains 1,284 contacts. Impact Preview finds that:
 - 316 contacts have already passed the changed step.
 - No contacts will restart the flow.
 
-The user can keep the original delay, apply the change only to future contacts, ask Codex to resolve the conflict or apply the change anyway.
+The user can keep the original delay, apply the change only to future contacts, ask Codex to resolve the conflict, or acknowledge the risk and apply the change anyway.
+
+## Prototype boundary
+
+The rendered interface represents this theoretical product moment using seeded data. It demonstrates the intended interaction and decision flow without connecting to a live Nitrosend campaign.
